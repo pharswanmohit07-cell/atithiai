@@ -1,144 +1,79 @@
-# Atithi AI: Travel planning for Jaipur, Ubud and Lisbon
+# Atithi AI
 
-> **Live demo:** [https://atithiai-omega.vercel.app](https://atithiai-omega.vercel.app/)
->
-> **Source code:** [pharswanmohit07-cell/atithiai](https://github.com/pharswanmohit07-cell/atithiai)
->
-> This is the traveler-facing Atithi AI prototype, not the similarly named hotel guest-services project.
->
-> **Launch note:** The Vercel demo link is available. Connect an owner-controlled custom domain and verify the final production build before treating it as a full public launch.
->
-> **Build checks:** GitHub Actions runs source checks, the required site icon check, and the production build on pushes to `main` and pull requests.
+Atithi AI is a travel-planning prototype for Jaipur, Ubud and Lisbon. Travelers can browse destination-pack places, food and experiences, build an editable day plan, ask travel questions, and use Atithi Lens to translate text from menus or notices.
 
-Atithi AI is a travel-planning prototype for Jaipur, Ubud and Lisbon. It lets travelers filter destination-pack places, food and experiences, create an editable day plan, ask travel questions, and translate signs or menus with Atithi Lens.
+This repository is a personal fork of the upstream Atithi AI project. It is not the upstream repository.
 
-The current demonstration packs are Jaipur (India), Ubud (Bali, Indonesia) and Lisbon (Portugal). The interface is designed around travelers rather than a service-provider workflow.
+## Credits and contribution history
 
-## What you can do
+- **Original project and upstream:** [@viratpaudel](https://github.com/viratpaudel) — [viratpaudel/atithiai](https://github.com/viratpaudel/atithiai).
+- **Fork work:** [@pharswanmohit07-cell](https://github.com/pharswanmohit07-cell).
 
-- **Choose a destination:** select one of the three demonstration destinations from the welcome screen, header or Profile.
-- **Discover:** browse 12 places, six experience ideas and ten local dishes for the selected pack. Place and experience listings carry a small Demo content note.
-- **Plan:** save places from Discover or make a pack-based suggested day. The plan and conversation reset when the destination changes.
-- **Atithi Lens:** scan a menu, fare board or notice, detect the text language, translate it, and optionally use speech playback. Menu notes are AI estimates. Price mode only works from amounts visibly readable in the image; it does not claim official rates or verified market prices.
-- **Chat:** the intent parser interprets your message first; deterministic ranking then filters and scores pack items, and Gemini only phrases a response from the top five results. Ask in the language you write in or choose a reply language in the chat header.
-- **Save notes:** save Lens results, food ideas and experience ideas into local travel notes.
-- **Live weather:** see the latest available Open-Meteo observation for the selected pack's approximate coordinates and timezone.
+The fork's default-branch Git history records 19 commits by `viratpaudel` and 44 by `pharswanmohit07-cell`, plus one GitHub Actions bot commit. Commit messages show Virat's work on the initial project files, React/Vite/Tailwind setup, initial documentation, and mobile demo controls. The fork history shows my later work on the premium travel interface, responsive layouts and image fallbacks, trip-state resilience, Gemini/serverless integration, lint/build checks, deployment configuration, and documentation. These counts describe Git commits, not a measurement of total effort.
 
-## Personalization and ranking
+## What the prototype includes
 
-The first visit after the welcome screen offers four swipeable profile steps: interests, food/spice/budget, pace/party/crowd preference, and languages. Profile edits are validated and saved as JSON in localStorage with safe parsing. The Profile tab remains editable at any time; up to three languages can be selected.
+- Destination packs for Jaipur, Ubud and Lisbon.
+- Discovery views for places, food and experience ideas.
+- Editable day planning and locally saved travel notes.
+- A chat flow that ranks items from the selected destination pack and can use Gemini to phrase an answer.
+- Atithi Lens for text recognition/translation from a menu, sign or notice, with optional speech playback.
+- Destination maps and current-weather observations from Open-Meteo.
+- Profile preferences for interests, budget, pace, crowd preferences and languages.
 
-Each chat message follows a fixed pipeline:
-
-1. `POST /api/intent` extracts intent and filters from the traveler's text. It does not recommend items. If it times out or fails, the client uses a simple English keyword extractor.
-2. `src/lib/rank.js` applies hard constraints (for example, diet, explicit local-currency budget caps, indoor-only requests and available duration) before scoring eligible places, dishes or experiences. Every result contains a numeric score and human-readable reasons.
-3. `POST /api/chat` receives up to five canonical pack entries and their ranking reasons. Gemini may phrase a short answer from that list; the client independently renders result cards, reason chips, Add to plan and Show on map actions.
-
-Scores are deterministic and are not a guarantee of fit. Crowd levels, local stories, diet flags and budget values come from curated demonstration packs and should be verified locally.
-## Hosting
-
-**Primary hosting target: Vercel.** The `vercel.json` rewrites client-side routes to `index.html` while leaving `/api/*` for Vercel serverless functions. Existing Netlify configuration is retained for compatibility but is not the primary deployment target.
+Place descriptions, stories, crowd estimates, dietary notes and prices are demonstration content. Treat coordinates as approximate and verify local information independently. This is a prototype, not a guaranteed travel, safety, medical or emergency service.
 
 ## Technology
 
-- Vite, React 18, React Router and Tailwind CSS 3
-- React Leaflet and Leaflet for destination maps
+- React 18, Vite, React Router and Tailwind CSS
+- React Leaflet and Leaflet
 - Framer Motion and Lucide React
-- Vercel serverless functions under \`api/\`
+- Vercel serverless functions for API routes
 - Gemini for optional chat and image interpretation
-- Open-Meteo for live current-weather observations
+- Open-Meteo for weather observations
 
 ## Run locally
 
-Requires a supported Node.js release and npm.
+Requirements: a supported Node.js release and npm.
 
-\`\`\`bash
+```bash
 npm install
 cp .env.example .env
+```
+
+Set the following variables in the server-side environment:
+
+- `GEMINI_API_KEY` — required to enable Gemini-powered features.
+- `GEMINI_MODEL` — optional model identifier; the application has a default.
+
+Keep the API key on the server. Do not put it in a `VITE_` variable or commit a real `.env` file.
+
+Start the Vite development server:
+
+```bash
 npm run dev
-\`\`\`
+```
 
-Set \`GEMINI_API_KEY\` in the server environment to enable Gemini. \`GEMINI_MODEL\` is optional and defaults to \`gemini-3.8-flash\`. The server sends the key in the \`x-goog-api-key\` header. Keep both values server-side; never use a \`VITE_\` variable for a secret.
+Run checks and create a production build:
 
-Validate source syntax and imports, then create a production bundle:
-
-\`\`\`bash
+```bash
 npm run lint
 npm run build
+```
+
+For local serverless API testing, use the Vercel development CLI:
+
+```bash
 npx vercel dev
-\`\`\`
+```
 
-Chat and Lens continue to show friendly local fallbacks if the Gemini key is absent or a request fails. Live weather requires an internet connection.
+Chat and Lens provide local fallback states when Gemini is unavailable. Live weather requires an internet connection.
 
-## Destination Pack format
+## Demo
 
-Each pack is an ES module under \`src/data/destinations/\`; \`src/data/destinations/index.js\` is the shared registry for both the UI and API functions. All curated descriptions, stories, crowd estimates, host identities and spend values are demo/AI-assisted. Coordinates are approximate. Recheck story wording and local emergency guidance before any real-world release.
+The repository metadata and previous README list [https://atithiai-omega.vercel.app/](https://atithiai-omega.vercel.app/). Its reachability was not independently confirmed during this portfolio review; check the deployment before sharing it as a working demo.
 
-A pack uses this shape:
+## Project status
 
-\`\`\`js
-{
-  id, city, country, lat, lon, timezone, locale,
-  currency: { code, symbol },
-  primaryLanguages,
-  greeting,
-  emergencyNumber,
-  themeColors: { accent, accentSoft },
-  places: [{
-    id, name, lat, lon,
-    category: "viewpoint" | "market" | "cafe" | "culture" | "nature" | "craft" | "wellness",
-    isHiddenGem,
-    crowdLevel: "low" | "medium" | "high",
-    localStory,
-    rainFriendly,
-    indoor,
-    bestTime: "morning" | "afternoon" | "evening" | "any",
-    avgSpendLocal,
-    durationMin,
-    tags
-  }],
-  experiences: [{
-    id, title, hostName, category, durationMin, priceLocal,
-    communityLed, suitsWho, rainFriendly, localStory
-  }],
-  dishes: [{
-    id, name, description,
-    diet: { veg, vegan, nonVeg, halal, glutenFree },
-    spiceLevel, whereToEat,
-    priceRangeLocal: [low, high],
-    bestTime, warm
-  }]
-}
-\`\`\`
+This fork contains a functional travel-planning demonstration. Destination content is curated sample data, and some AI-assisted outputs are estimates. Before presenting it as a production service, review API-key handling, deployment secrets, data/privacy behavior, content accuracy, emergency information, and third-party asset licences.
 
-Each supplied demonstration pack currently has 12 places, six experience ideas and ten dishes. \`priceRangeLocal\` is a two-number illustrative range in the pack's currency. Dietary flags may be \`null\` when the information is uncertain; do not convert uncertainty into a dietary guarantee.
-
-## How to add a pack
-
-1. Create \`src/data/destinations/my-city.js\` with the same structure as the existing packs. Begin the file with a comment that the content is demo/AI-assisted and its coordinates are approximate.
-2. Supply 12 place entries, six experience ideas and ten real local dishes. Write local stories in two cautious sentences, avoid invented dates and keep access or opening claims out unless verified.
-3. Use the correct IANA timezone, locale and ISO 4217 currency code. Keep spend amounts as illustrative ranges in that local currency.
-4. Add a comment beside the emergency number telling contributors to double-check it before travel or release; independently verify the number from a reliable local source.
-5. Import the pack in \`src/data/destinations/index.js\` and add it to \`DESTINATIONS\`.
-6. Run \`npm run lint\` and \`npm run build\`; then manually test the welcome destination cards, header/Profile switcher, weather, map, currency display, plan reset and Lens/chat flows.
-
-Do not duplicate specific place names, coordinates, currencies or destination descriptions inside components. Read them from \`useDestination()\` and the selected pack.
-
-## What is real vs demo
-
-**Only weather is live.** The app requests current conditions from Open-Meteo using the selected pack's approximate coordinates and IANA timezone. Weather can be unavailable, and an observation does not verify venue access, opening hours, crowds, transport, ticketing or safety.
-
-The destination stories, selected places, estimated crowd levels, experience hosts, experience durations, spend ranges and dish ranges are curated demonstration content. No reservation, payment, guide contact or venue check is performed. Atithi Lens interprets visible text and can be wrong; confirm translations, ingredients, local instructions and prices directly. Currency ranges in Lens are based only on readable amounts from the submitted image, and are not official rates or independently verified comparisons.
-
-Travel plans, chat history and saved notes are stored in the current browser. Switching destinations clears the active plan and conversation so entries from one city do not appear in another city. The emergency button starts a phone call to the number listed in the selected pack; the app does not dispatch assistance.
-
-## Environment and secrets
-
-- \`GEMINI_API_KEY\`: server-side Gemini key
-- \`GEMINI_MODEL\`: optional model identifier, default \`gemini-3.8-flash\`
-
-\`.env\` is ignored by Git. Never commit populated environment files, expose API keys through the browser, or include secrets in client-side bundles.
-
-## Accessibility and usability
-
-The UI uses responsive layouts, focus outlines, touch-sized controls, theme switching and safe-area padding for mobile navigation. Verify layouts in a current browser and on the devices you plan to support.
