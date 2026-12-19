@@ -145,4 +145,4 @@ The UI uses responsive layouts, focus outlines, touch-sized controls, theme swit
 
 ## Credits
 
-Atithi AI is a collaborative team project built by Rohit Singh and Virat Paudel.
+Atithi AI is a team project that I built with my friend, Virat Paudel.
