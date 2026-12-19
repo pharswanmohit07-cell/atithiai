@@ -142,3 +142,7 @@ Travel plans, chat history and saved notes are stored in the current browser. Sw
 ## Accessibility and usability
 
 The UI uses responsive layouts, focus outlines, touch-sized controls, theme switching and safe-area padding for mobile navigation. Verify layouts in a current browser and on the devices you plan to support.
+
+## Credits
+
+Atithi AI is a team project that I built with my friend, Virat Paudel.
